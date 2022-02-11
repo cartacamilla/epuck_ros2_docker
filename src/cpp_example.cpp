@@ -10,9 +10,9 @@
 using JointState = sensor_msgs::msg::JointState;
 using Float64MultiArray = std_msgs::msg::Float64MultiArray;
 
-class EPuckController : public rclcpp::Node {
+class EPuckDriver : public rclcpp::Node {
 public:
-    EPuckController() : Node("epuck_controller") {
+    EPuckDriver() : Node("epuck_controller") {
         cmd_publisher_ = create_publisher<Float64MultiArray>(
             "/wheels_velocity_controller/commands", 10);
 
@@ -58,7 +58,7 @@ private:
 int main(int argc, char* argv[]) {
     rclcpp::init(argc, argv);
 
-    auto epuck_controller = std::make_shared<EPuckController>();
+    auto epuck_controller = std::make_shared<EPuckDriver>();
 
     rclcpp::spin(epuck_controller);
     rclcpp::shutdown();
