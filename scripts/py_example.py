@@ -11,27 +11,27 @@ class EPuckController(Node):
     def __init__(self):
         super().__init__('epuck_controller')
 
-        self.cmd_publisher = self.create_publisher(
+        self.cmd_publisher_ = self.create_publisher(
             Float64MultiArray, '/wheels_velocity_controller/commands', 10)
 
-        self.joint_state_subscription = self.create_subscription(
+        self.joint_state_subscription_ = self.create_subscription(
             JointState,
             '/joint_states',
             self.joint_state_callback,
             10)
 
-        self.cmd = Float64MultiArray(data=[0, 0])
+        self.cmd_ = Float64MultiArray(data=[0, 0])
 
-        self.start_time = self.get_clock().now().seconds_nanoseconds()[0]
-        self.run_timer = self.create_timer(0.1, self.run)
+        self.start_time_ = self.get_clock().now().seconds_nanoseconds()[0]
+        self.run_timer_ = self.create_timer(0.1, self.run)
 
     def run(self):
-        if self.get_clock().now().seconds_nanoseconds()[0] < self.start_time + 2.0:
-            self.cmd.data = [1.0, -1.0]
+        if self.get_clock().now().seconds_nanoseconds()[0] < self.start_time_ + 2.0:
+            self.cmd_.data = [1.0, -1.0]
         else:
-            self.cmd.data = [0.0, 0.0]
+            self.cmd_.data = [0.0, 0.0]
 
-        self.cmd_publisher.publish(self.cmd)
+        self.cmd_publisher_.publish(self.cmd_)
 
     def joint_state_callback(self, msg):
         self.get_logger().info(
@@ -44,8 +44,10 @@ def main(args=None):
 
     epuck_controller = EPuckController()
 
-    rclpy.spin(epuck_controller)
-    rclpy.shutdown()
+    try:
+        rclpy.spin(epuck_controller)
+    finally:
+        rclpy.shutdown()
 
 
 if __name__ == '__main__':
