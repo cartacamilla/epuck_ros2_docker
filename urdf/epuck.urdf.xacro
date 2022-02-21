@@ -233,4 +233,10 @@
     <material>Gazebo/White</material>
   </gazebo>
 
+  <gazebo reference="base_link">
+    <selfCollide>true</selfCollide>
+    <mu1>0</mu1>
+    <mu2>0</mu2>
+  </gazebo>
+
 </robot>
