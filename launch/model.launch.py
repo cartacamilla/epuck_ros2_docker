@@ -15,13 +15,6 @@ def generate_launch_description():
         parameters=[{'robot_description': Command(['xacro ', model_path])}]
     )
 
-    joint_state_publisher_node = launch_ros.actions.Node(
-        package='joint_state_publisher',
-        executable='joint_state_publisher',
-        name='joint_state_publisher'
-    )
-
     return launch.LaunchDescription([
-        joint_state_publisher_node,
         robot_state_publisher_node
     ])

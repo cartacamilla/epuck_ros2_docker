@@ -11,12 +11,12 @@ def generate_launch_description():
 
     model = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg_share, 'launch', 'model.py'))
+            os.path.join(pkg_share, 'launch', 'model.launch.py'))
     )
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg_share, 'launch', 'gazebo.py'))
+            os.path.join(pkg_share, 'launch', 'gazebo.launch.py'))
     )
 
     return LaunchDescription([
