@@ -19,6 +19,7 @@ find_package(rclpy REQUIRED)
 find_package(fmt REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(cv_bridge REQUIRED)
 
 # get the epuck-client package
 include(FetchContent)
@@ -42,6 +43,7 @@ ament_target_dependencies(
     rclcpp
     std_msgs
     sensor_msgs
+    cv_bridge
 )
 
 target_link_libraries(cpp_example fmt::fmt)
@@ -54,6 +56,7 @@ ament_target_dependencies(
     rclcpp
     std_msgs
     sensor_msgs
+    cv_bridge
 )
 
 target_link_libraries(
