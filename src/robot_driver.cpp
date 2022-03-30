@@ -4,13 +4,16 @@
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/float64_multi_array.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
+#include <sensor_msgs/msg/image.hpp>
+#include <cv_bridge/cv_bridge.h>
 
 #include <fmt/format.h>
 
 #include <RobotDriver.hpp>
 
-using JointState = sensor_msgs::msg::JointState;
-using Float64MultiArray = std_msgs::msg::Float64MultiArray;
+using sensor_msgs::msg::Image;
+using sensor_msgs::msg::JointState;
+using std_msgs::msg::Float64MultiArray;
 
 class EPuckDriver : public rclcpp::Node {
 public:
@@ -26,6 +29,8 @@ public:
 
         joint_state_publisher_ =
             create_publisher<JointState>("/joint_states", 10);
+
+        camera_publisher_ = create_publisher<Image>("/camera/image_raw", 10);
 
         joint_state_.name = {"left_joint", "right_joint"};
         joint_state_.position.resize(2, 0);
@@ -50,6 +55,10 @@ public:
         }
 
         driver_->init();
+
+        std_msgs::msg::Header header;
+        header.frame_id = "camera_link";
+        image_ = cv_bridge::CvImage(header, "bgr8", robot_.vision_sensors);
     }
 
     void process() {
@@ -63,6 +72,8 @@ public:
         joint_state_.velocity[1] = robot_.wheels_state.right_velocity;
 
         joint_state_publisher_->publish(joint_state_);
+
+        camera_publisher_->publish(*image_.toImageMsg());
     }
 
 private:
@@ -82,10 +93,12 @@ private:
 
     rclcpp::Subscription<Float64MultiArray>::SharedPtr cmd_subscription_;
     rclcpp::Publisher<JointState>::SharedPtr joint_state_publisher_;
+    rclcpp::Publisher<Image>::SharedPtr camera_publisher_;
 
     Robot robot_;
     std::unique_ptr<RobotDriver> driver_;
     JointState joint_state_;
+    cv_bridge::CvImage image_;
 };
 
 int main(int argc, char* argv[]) {
