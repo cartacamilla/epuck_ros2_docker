@@ -5,6 +5,7 @@
 #include <std_msgs/msg/float64_multi_array.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
 #include <sensor_msgs/msg/image.hpp>
+#include <sensor_msgs/msg/range.hpp>
 #include <cv_bridge/cv_bridge.h>
 
 #include <fmt/format.h>
@@ -13,6 +14,7 @@
 
 using sensor_msgs::msg::Image;
 using sensor_msgs::msg::JointState;
+using sensor_msgs::msg::Range;
 using std_msgs::msg::Float64MultiArray;
 
 class EPuckDriver : public rclcpp::Node {
@@ -31,6 +33,11 @@ public:
             create_publisher<JointState>("/joint_states", 10);
 
         camera_publisher_ = create_publisher<Image>("/camera/image_raw", 10);
+
+        for (size_t i = 0; i < 8; i++) {
+            laser_publishers_.emplace_back(
+                create_publisher<Range>(fmt::format("/ps{}/out", i), 10));
+        }
 
         joint_state_.name = {"left_joint", "right_joint"};
         joint_state_.position.resize(2, 0);
@@ -74,6 +81,12 @@ public:
         joint_state_publisher_->publish(joint_state_);
 
         camera_publisher_->publish(*image_.toImageMsg());
+
+        for (size_t i = 0; i < 8; i++) {
+            auto range = Range{};
+            range.range = robot_.proximity_sensors.ir_V2[i];
+            laser_publishers_[i]->publish(range);
+        }
     }
 
 private:
@@ -100,6 +113,7 @@ private:
     rclcpp::Subscription<Float64MultiArray>::SharedPtr cmd_subscription_;
     rclcpp::Publisher<JointState>::SharedPtr joint_state_publisher_;
     rclcpp::Publisher<Image>::SharedPtr camera_publisher_;
+    std::vector<rclcpp::Publisher<Range>::SharedPtr> laser_publishers_;
 
     Robot robot_;
     std::unique_ptr<RobotDriver> driver_;
