@@ -87,8 +87,14 @@ private:
             return;
         }
 
-        robot_.wheels_command.left_velocity = msg->data[0];
-        robot_.wheels_command.right_velocity = msg->data[1];
+        robot_.wheels_command.left_velocity = to_steps_per_second(msg->data[0]);
+        robot_.wheels_command.right_velocity =
+            to_steps_per_second(msg->data[1]);
+    }
+
+    static double to_steps_per_second(double rad_per_sec) {
+        const double steps_per_turn = 1000;
+        return rad_per_sec * steps_per_turn / (2. * M_PI);
     }
 
     rclcpp::Subscription<Float64MultiArray>::SharedPtr cmd_subscription_;
