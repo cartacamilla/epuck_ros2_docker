@@ -58,7 +58,7 @@ public:
 
         std_msgs::msg::Header header;
         header.frame_id = "camera_link";
-        image_ = cv_bridge::CvImage(header, "bgr8", robot_.vision_sensors);
+        image_ = cv_bridge::CvImage(header, "rgb8", robot_.vision_sensors);
     }
 
     void process() {
