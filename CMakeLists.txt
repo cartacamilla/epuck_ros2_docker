@@ -26,7 +26,7 @@ include(FetchContent)
 FetchContent_Declare(
   epuck-client
   GIT_REPOSITORY https://gitlab.com/umrob/epuck-client.git
-  GIT_TAG        35eb39f651dd8c4ed5775be2bde5bfa7ff08cbf5
+  GIT_TAG        110115e8aa46eb85fdf408c9b6c02a810fce8756
 )
 
 FetchContent_MakeAvailable(epuck-client)

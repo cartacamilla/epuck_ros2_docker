@@ -19,7 +19,7 @@ using std_msgs::msg::Float64MultiArray;
 
 class EPuckDriver : public rclcpp::Node {
 public:
-    EPuckDriver() : Node("epuck_controller") {
+    EPuckDriver() : Node("epuck_controller"), robot_{RobotType::V2} {
         declare_parameter("ip");
         declare_parameter("robot_version", 2);
 
@@ -44,28 +44,39 @@ public:
         joint_state_.velocity.resize(2, 0);
         joint_state_.effort.resize(2, 0);
 
-        robot_.c = setWheelCmd;
-
-        robot_.ip = get_parameter("ip").as_string();
+        robot_.controller = Controller::SetWheelCmd;
 
         int robot_version = get_parameter("robot_version").as_int();
 
+        const auto ip_address = get_parameter("ip").as_string();
+
         switch (robot_version) {
+        case 0:
+            robot_.type = RobotType::VREP;
+            driver_ = make_driver(robot_, ip_address);
+            break;
         case 1:
-            driver_ = std::make_unique<EPuckV1Driver>(robot_);
+            robot_.type = RobotType::V1;
+            driver_ = make_driver(robot_, ip_address);
             break;
         case 2:
-            driver_ = std::make_unique<EPuckV2Driver>(robot_);
+            robot_.type = RobotType::V2;
+            driver_ = make_driver(robot_, ip_address);
             break;
         default:
             throw std::range_error("Invalid robot version");
         }
 
-        driver_->init();
+        if (not driver_->init()) {
+            RCLCPP_ERROR(
+                get_logger(),
+                "Failed to initialize the communication with the robot");
+            std::exit(1);
+        }
 
         std_msgs::msg::Header header;
         header.frame_id = "camera_link";
-        image_ = cv_bridge::CvImage(header, "rgb8", robot_.vision_sensors);
+        image_ = cv_bridge::CvImage(header, "rgb8", robot_.camera_image);
     }
 
     void process() {
@@ -100,9 +111,15 @@ private:
             return;
         }
 
-        robot_.wheels_command.left_velocity = to_steps_per_second(msg->data[0]);
-        robot_.wheels_command.right_velocity =
-            to_steps_per_second(msg->data[1]);
+        if (robot_.type == RobotType::VREP) {
+            robot_.wheels_command.left_velocity = msg->data[0];
+            robot_.wheels_command.right_velocity = msg->data[1];
+        } else {
+            robot_.wheels_command.left_velocity =
+                to_steps_per_second(msg->data[0]);
+            robot_.wheels_command.right_velocity =
+                to_steps_per_second(msg->data[1]);
+        }
     }
 
     static double to_steps_per_second(double rad_per_sec) {
