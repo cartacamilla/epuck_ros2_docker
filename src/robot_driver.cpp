@@ -17,9 +17,9 @@ using sensor_msgs::msg::JointState;
 using sensor_msgs::msg::Range;
 using std_msgs::msg::Float64MultiArray;
 
-class EPuckDriver : public rclcpp::Node {
+class EPuckController : public rclcpp::Node {
 public:
-    EPuckDriver() : Node("epuck_controller"), robot_{RobotType::V2} {
+    EPuckController() : Node("epuck_controller"), robot_{RobotType::V2} {
         declare_parameter("ip");
         declare_parameter("robot_version", 2);
 
@@ -101,7 +101,7 @@ public:
     }
 
 private:
-    void joint_cmd_callback(const Float64MultiArray::SharedPtr msg) {
+    void joint_cmd_callback(const Float64MultiArray::SharedPtr& msg) {
         if (msg->data.size() != 2) {
             RCLCPP_INFO(
                 get_logger(),
@@ -141,7 +141,7 @@ private:
 int main(int argc, char* argv[]) {
     rclcpp::init(argc, argv);
 
-    auto epuck_controller = std::make_shared<EPuckDriver>();
+    auto epuck_controller = std::make_shared<EPuckController>();
 
     while (rclcpp::ok()) {
         epuck_controller->process();

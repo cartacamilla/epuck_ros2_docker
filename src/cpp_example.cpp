@@ -15,9 +15,9 @@ using sensor_msgs::msg::JointState;
 using sensor_msgs::msg::Range;
 using std_msgs::msg::Float64MultiArray;
 
-class EPuckDriver : public rclcpp::Node {
+class EPuckController : public rclcpp::Node {
 public:
-    EPuckDriver() : Node("epuck_controller") {
+    EPuckController() : Node("epuck_controller") {
         cmd_publisher_ = create_publisher<Float64MultiArray>(
             "/wheels_velocity_controller/commands", 10);
 
@@ -56,7 +56,7 @@ public:
     }
 
 private:
-    void joint_state_callback(const JointState::SharedPtr msg) const {
+    void joint_state_callback(const JointState::SharedPtr& msg) const {
         RCLCPP_INFO(
             get_logger(),
             fmt::format(
@@ -65,13 +65,13 @@ private:
                 fmt::join(msg->velocity, ", ")));
     }
 
-    void camera_callback(const Image::SharedPtr msg) {
+    void camera_callback(const Image::SharedPtr& msg) {
         cv_image_ = cv_bridge::toCvCopy(msg);
         cv::imshow("robot camera", cv_image_->image);
         cv::waitKey(1);
     }
 
-    void laser_callback(const Range::SharedPtr msg, size_t index) {
+    void laser_callback(const Range::SharedPtr& msg, size_t index) {
         laser_distances_[index] = msg->range;
     }
 
@@ -90,7 +90,7 @@ private:
 int main(int argc, char* argv[]) {
     rclcpp::init(argc, argv);
 
-    auto epuck_controller = std::make_shared<EPuckDriver>();
+    auto epuck_controller = std::make_shared<EPuckController>();
 
     rclcpp::spin(epuck_controller);
     rclcpp::shutdown();
