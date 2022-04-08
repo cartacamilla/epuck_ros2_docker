@@ -11,10 +11,6 @@ if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 14)
 endif()
 
-if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-Wall -Wextra -Wpedantic)
-endif()
-
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_python REQUIRED)
@@ -23,20 +19,57 @@ find_package(rclpy REQUIRED)
 find_package(fmt REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(cv_bridge REQUIRED)
 
+# get the epuck-client package
+include(FetchContent)
+FetchContent_Declare(
+  epuck-client
+  GIT_REPOSITORY https://gitlab.com/umrob/epuck-client.git
+  GIT_TAG        16f09db5551b9e7f583b9585a376eddbf2a9bcba
+)
+
+FetchContent_MakeAvailable(epuck-client)
+
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+# C++ example
 add_executable(cpp_example src/cpp_example.cpp)
+
 ament_target_dependencies(
   cpp_example
     rclcpp
     std_msgs
     sensor_msgs
+    cv_bridge
 )
+
 target_link_libraries(cpp_example fmt::fmt)
 
+# Real robot driver
+add_executable(robot_driver src/robot_driver.cpp)
+
+ament_target_dependencies(
+  robot_driver
+    rclcpp
+    std_msgs
+    sensor_msgs
+    cv_bridge
+)
+
+target_link_libraries(
+  robot_driver
+    fmt::fmt
+    epuck
+)
+
+# Install everything
 ament_python_install_package(${PROJECT_NAME})
 
 install(TARGETS
-  cpp_example
+  cpp_example robot_driver
   DESTINATION lib/${PROJECT_NAME}
 )
 
