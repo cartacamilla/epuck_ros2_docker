@@ -74,7 +74,7 @@
     <origin xyz="0.0278 0 0.02" rpy="0 0 0" />
     <parent link="base_link" />
     <child link="left_wheel" />
-    <axis xyz="1 0 0" />
+    <axis xyz="-1 0 0" />
   </joint>
 
   <link name="left_wheel">
@@ -104,7 +104,7 @@
     <origin xyz="-0.0278 0 0.02" rpy="0 0 0" />
     <parent link="base_link" />
     <child link="right_wheel" />
-    <axis xyz="1 0 0" />
+    <axis xyz="-1 0 0" />
   </joint>
 
   <link name="right_wheel">
