@@ -10,7 +10,7 @@
 
 #include <fmt/format.h>
 
-#include <RobotDriver.hpp>
+#include <epuck/robot_driver.hpp>
 
 using sensor_msgs::msg::Image;
 using sensor_msgs::msg::JointState;
@@ -95,7 +95,7 @@ public:
 
         for (size_t i = 0; i < 8; i++) {
             auto range = Range{};
-            range.range = robot_.proximity_sensors.ir_V2[i];
+            range.range = robot_.proximity_sensors.ir_calibrated[i];
             laser_publishers_[i]->publish(range);
         }
     }

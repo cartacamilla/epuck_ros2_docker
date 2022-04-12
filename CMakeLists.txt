@@ -26,7 +26,7 @@ include(FetchContent)
 FetchContent_Declare(
   epuck-client
   GIT_REPOSITORY https://gitlab.com/umrob/epuck-client.git
-  GIT_TAG        16f09db5551b9e7f583b9585a376eddbf2a9bcba
+  GIT_TAG        851b1f790f51405484427421c02dccb0c3b9ae41
 )
 
 FetchContent_MakeAvailable(epuck-client)
@@ -62,7 +62,9 @@ ament_target_dependencies(
 target_link_libraries(
   robot_driver
     fmt::fmt
-    epuck
+    epuck-robot
+    epuck-drivers
+    epuck-control
 )
 
 # Install everything
