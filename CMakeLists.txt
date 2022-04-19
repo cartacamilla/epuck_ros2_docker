@@ -21,12 +21,14 @@ find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(cv_bridge REQUIRED)
 
+set(BUILD_SHARED_LIBS OFF)
+
 # get the epuck-client package
 include(FetchContent)
 FetchContent_Declare(
   epuck-client
   GIT_REPOSITORY https://gitlab.com/umrob/epuck-client.git
-  GIT_TAG        4a6117e3c40e459e8ba4a90860e87306da662c2e
+  GIT_TAG        ac04a62e101eadba43913d3363465fe151a14fa3 
 )
 
 FetchContent_MakeAvailable(epuck-client)
