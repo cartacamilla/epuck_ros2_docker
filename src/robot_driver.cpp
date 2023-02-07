@@ -20,7 +20,7 @@ using std_msgs::msg::Float64MultiArray;
 class EPuckController : public rclcpp::Node {
 public:
     EPuckController() : Node("epuck_controller"), robot_{RobotType::V2} {
-        declare_parameter("ip");
+        declare_parameter<std::string>("ip", "");
         declare_parameter("robot_version", 2);
 
         cmd_subscription_ = create_subscription<Float64MultiArray>(
@@ -103,7 +103,7 @@ public:
 private:
     void joint_cmd_callback(const Float64MultiArray::SharedPtr& msg) {
         if (msg->data.size() != 2) {
-            RCLCPP_INFO(
+            RCLCPP_INFO_STREAM(
                 get_logger(),
                 fmt::format(
                     "Invalid number of joint commands received: {} != 2",

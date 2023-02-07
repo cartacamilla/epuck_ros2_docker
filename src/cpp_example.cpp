@@ -57,7 +57,7 @@ public:
 
 private:
     void joint_state_callback(const JointState::SharedPtr& msg) const {
-        RCLCPP_INFO(
+        RCLCPP_INFO_STREAM(
             get_logger(),
             fmt::format(
                 "\nWheels\n\tname: {}\n\tposition: {}\n\tvelocity: {}\n",

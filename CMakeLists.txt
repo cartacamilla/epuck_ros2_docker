@@ -11,6 +11,8 @@ if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 14)
 endif()
 
+set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
+
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_python REQUIRED)
@@ -20,6 +22,7 @@ find_package(fmt REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(cv_bridge REQUIRED)
+find_package(vision_opencv REQUIRED)
 
 set(BUILD_SHARED_LIBS OFF)
 
@@ -28,7 +31,7 @@ include(FetchContent)
 FetchContent_Declare(
   epuck-client
   GIT_REPOSITORY https://gitlab.com/umrob/epuck-client.git
-  GIT_TAG        ac04a62e101eadba43913d3363465fe151a14fa3 
+  GIT_TAG        ac04a62e101eadba43913d3363465fe151a14fa3
 )
 
 FetchContent_MakeAvailable(epuck-client)
@@ -46,6 +49,7 @@ ament_target_dependencies(
     std_msgs
     sensor_msgs
     cv_bridge
+    OpenCV
 )
 
 target_link_libraries(cpp_example fmt::fmt)
@@ -59,6 +63,7 @@ ament_target_dependencies(
     std_msgs
     sensor_msgs
     cv_bridge
+    OpenCV
 )
 
 target_link_libraries(
