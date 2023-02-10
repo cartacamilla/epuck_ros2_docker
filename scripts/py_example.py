@@ -34,7 +34,7 @@ class EPuckController(Node):
                 self.create_subscription(
                     Range,
                     '/ps%d/out' % i,
-                    lambda msg: self.laser_callback(msg, i),
+                    lambda msg, i=i: self.laser_callback(msg, i),
                     10)
             )
 

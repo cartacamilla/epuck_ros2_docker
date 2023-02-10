@@ -32,14 +32,17 @@ def generate_launch_description():
         name="spawn_gazebo_model",
         arguments=["-topic", "/robot_description", "-entity", "epuck"])
 
+    ros_distro = os.getenv('ROS_DISTRO')
+    controller_state = 'start' if ros_distro == 'foxy' else 'active'
+
     load_joint_state_controller = ExecuteProcess(
-        cmd=['ros2', 'control', 'load_controller', '--set-state', 'start',
+        cmd=['ros2', 'control', 'load_controller', '--set-state', controller_state,
              'joint_state_broadcaster'],
         output='screen'
     )
 
     load_wheels_velocity_controller = ExecuteProcess(
-        cmd=['ros2', 'control', 'load_controller', '--set-state', 'start',
+        cmd=['ros2', 'control', 'load_controller', '--set-state', controller_state,
              'wheels_velocity_controller'],
         output='screen'
     )
